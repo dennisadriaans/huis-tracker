@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Huis Tracker Oss</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 4 3 15h4v13h7v-8h4v8h7V15h4z' fill='%23b4451f'/></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Huis Tracker <span>Oss + 2 km</span></h1>
+  <p id="summary" role="status">Woningen laden…</p>
+</header>
+
+<form class="filters" id="filters">
+  <input type="search" name="q" placeholder="Straat, postcode of plaats" aria-label="Zoeken">
+  <button type="button" id="toggle" aria-expanded="false" aria-controls="more">Filters</button>
+  <div id="more" class="more">
+    <label>Gebied<select name="radius"><option value="2000">Oss + 2 km</option><option value="1000">Oss + 1 km</option><option value="0">Alleen Oss</option></select></label>
+    <label>Vanaf<select name="min"><option value="">Geen minimum</option></select></label>
+    <label>Tot<select name="max"><option value="">Geen maximum</option></select></label>
+    <label>Woonoppervlakte<select name="area"><option value="">Alles</option><option value="50">50+ m²</option><option value="75">75+ m²</option><option value="100">100+ m²</option><option value="125">125+ m²</option><option value="150">150+ m²</option></select></label>
+    <label>Slaapkamers<select name="beds"><option value="">Alles</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
+    <label>Makelaar<select name="agency"><option value="">Alle makelaars</option></select></label>
+    <label>Sorteren<select name="sort"><option value="new">Nieuwste eerst</option><option value="asc">Prijs oplopend</option><option value="desc">Prijs aflopend</option><option value="area">Grootste eerst</option></select></label>
+    <label class="check"><input type="checkbox" name="available" checked> Alleen beschikbaar</label>
+    <label class="check"><input type="checkbox" name="fav"> Alleen bewaard</label>
+    <button type="reset">Wis filters</button>
+  </div>
+</form>
+
+<main id="grid" class="grid"></main>
+
+<footer>
+  <h2>Makelaars</h2>
+  <ul id="agencies"></ul>
+  <p>Gegevens en foto’s zijn van de makelaars. Kijk op hun site voor de actuele status.</p>
+</footer>
+
+<dialog id="detail" aria-labelledby="d-title"></dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

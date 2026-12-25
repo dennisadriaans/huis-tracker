@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "huis-tracker",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "huis-tracker",
+      // Wordt door `npm run deploy` ingevuld met het echte id.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Elke minuut een klein stapje; per dag wordt één volledige ronde gestart (zie src/crawler.js).
+  "triggers": { "crons": ["* * * * *"] }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "huis-tracker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.21"
+  },
+  "scripts": {
+    "dev": "wrangler d1 migrations apply huis-tracker --local && wrangler dev --test-scheduled",
+    "test": "node --test test/*.test.js",
+    "crawl:local": "NODE_USE_ENV_PROXY=1 node scripts/crawl-local.js",
+    "deploy": "node scripts/deploy.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
