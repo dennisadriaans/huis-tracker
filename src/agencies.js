@@ -4,10 +4,13 @@
 //   next     regex op absolute URL's van vervolgpagina's
 //   context  welke kaarttekst bij de link hoort: 'after' (standaard) of 'before'
 //   cityFromPage  de titel bevat geen plaats; gebruik postcode + plaats uit de pagina
-//   fullSize      haal de WordPress-maat (-300x200) uit de foto-URL
+//   photo    past een foto-URL aan, bijvoorbeeld naar een ander formaat
 //   image    regex op foto-URL's; groep 1 = unieke sleutel van de foto
 //   group    sites met dezelfde group worden nooit gelijktijdig bezocht
 //   delay    minimaal aantal seconden tussen twee verzoeken
+
+// WordPress: van foto-300x200.jpg naar foto.jpg
+const originalSize = (src) => src.replace(/-\d+x\d+(?=\.\w+$)/, '');
 
 const realworks = (id, name, host) => ({
   id, name, site: `https://${host}/`, group: 'realworks', delay: 50,
@@ -27,6 +30,7 @@ export const AGENCIES = [
     id: 'krabben', name: 'Van der Krabben Makelaardij', site: 'https://www.krabben.nl/',
     start: ['https://www.krabben.nl/wonen/aanbod'],
     link: /\/wonen\/aanbod\/[^/?#]+$/, next: /\/wonen\/aanbod\?page=\d+$/,
+    photo: (src) => src.replace('/resize/2000x/', '/resize/1200x/'),
     image: /https:\/\/www\.krabben\.nl\/cdn\/([0-9a-f-]{36})\/-\/resize\/2000x\/[^"' ,)]+/g,
   },
   {
@@ -44,7 +48,7 @@ export const AGENCIES = [
   },
   {
     id: 'ilzze', name: 'Ilzze Makelaardij', site: 'https://ilzze.nl/',
-    start: ['https://ilzze.nl/aanbod/'], fullSize: true,
+    start: ['https://ilzze.nl/aanbod/'], photo: originalSize,
     link: /\/woning\/[^/?#]+\/$/, next: /\/aanbod\/page\/\d+\/$/,
     image: /https:\/\/ilzze\.nl\/wp-content\/uploads\/\d+\/\d+\/([A-Za-z]{3}[\w-]*?-\d+)(?:-scaled|-830x460)?\.jpe?g/g,
   },
@@ -68,7 +72,7 @@ export const AGENCIES = [
     id: 'kordaat', name: 'Kordaat Makelaars', site: 'https://www.kordaatmakelaars.nl/',
     start: ['https://www.kordaatmakelaars.nl/woningaanbod/'],
     link: /\/woningaanbod\/(?!feed\/|page\/)[^/?#]+\/$/, next: /\/woningaanbod\/page\/\d+\/$/,
-    cityFromPage: true, fullSize: true,
+    cityFromPage: true, photo: originalSize,
     image: /https:\/\/www\.kordaatmakelaars\.nl\/wp-content\/uploads\/\d+\/\d+\/(\d{4,}-[^"' ,)/]+?)(?:-\d+x\d+)?\.(?:jpe?g|png|webp)/g,
   },
 ];

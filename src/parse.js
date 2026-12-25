@@ -133,7 +133,7 @@ export function parseDetail(html, agency, url) {
   const images = new Map();
   const raw = html.replace(/\\\//g, '/').replace(/&(?:amp|#0?38);/g, '&');
   for (const m of raw.matchAll(agency.image)) if (!images.has(m[1])) {
-    images.set(m[1], new URL(agency.fullSize ? m[0].replace(/-\d+x\d+(?=\.\w+$)/, '') : m[0], url).href);
+    images.set(m[1], new URL(agency.photo?.(m[0]) ?? m[0], url).href);
   }
 
   // Vaak staat er eerst een ingekorte en daarna de volledige omschrijving: neem het langste blok.

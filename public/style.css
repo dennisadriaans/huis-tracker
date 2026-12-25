@@ -68,6 +68,6 @@ dialog::backdrop { background: rgb(0 0 0 / .6); }
 .primary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
 @media (min-width: 800px) {
   #toggle { display: none; }
-  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); max-height: none; }
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); max-height: none; }
 }
 @media (max-width: 600px) { dialog { margin: 0; height: 100dvh; max-height: 100dvh; border-radius: 0; } }
