@@ -46,7 +46,7 @@ export const AGENCIES = [
     id: 'ilzze', name: 'Ilzze Makelaardij', site: 'https://ilzze.nl/',
     start: ['https://ilzze.nl/aanbod/'], fullSize: true,
     link: /\/woning\/[^/?#]+\/$/, next: /\/aanbod\/page\/\d+\/$/,
-    image: /https:\/\/ilzze\.nl\/wp-content\/uploads\/\d+\/\d+\/([^"' ,)/]+?NL-\d+)(?:-830x460)?\.jpe?g/g,
+    image: /https:\/\/ilzze\.nl\/wp-content\/uploads\/\d+\/\d+\/([A-Za-z]{3}[\w-]*?-\d+)(?:-scaled|-830x460)?\.jpe?g/g,
   },
   {
     id: 'akker', name: 'Akker Makelaardij', site: 'https://www.akkermakelaardij.nl/',

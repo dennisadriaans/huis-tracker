@@ -98,6 +98,8 @@ const num = (s) => { const n = Number(String(s ?? '').replace(/\./g, '')); retur
 
 const STOP = /^(kenmerken|overdracht|lees (meer|minder)|\.\.\.|toon (meer|minder)|meer lezen|(bekijk de )?volledige omschrijving|foto's|plattegrond|locatie|kaart|media|delen|contact|e-mailen|bellen)$/i;
 
+const words = (s) => ({ twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7 })[s?.toLowerCase()] ?? null;
+
 const END = /^(ook te koop bij|filter aanbod|vul alle verplichte velden)/i;
 
 export function parseDetail(html, agency, url) {
@@ -145,17 +147,22 @@ export function parseDetail(html, agency, url) {
     } else if (run.length || l.length > 120) run.push(l);
   }
 
+  const stated = num(field('(?:gebruiks|woon)?oppervlakte wonen|woonoppervlakte|woonoppervlak|woning', area)
+    ?? text.match(/woonopp\w*[^\d\n]{0,40}([\d.]+)\s*m/i)?.[1]);
+  const plot = num(field('perceel(?:s?oppervlakte)?', area) ?? text.match(/(?:^|\n)([\d.]+)\s*m²\s*\n?\s*perceel/i)?.[1]);
+  const living = stated ?? num(text.match(/(?:^|\n)([\d.]+)\s*m²?(?=\n)/)?.[1]);
   const bedrooms = num(text.match(/(?:^|\n)(\d+) slaapkamers?\b/i)?.[1]
-    ?? field('(?:aantal )?slaapkamers', '\\d+') ?? text.match(/(?:^|\n)(\d+)\s*slaapkamers?\b/i)?.[1]);
+    ?? field('(?:aantal )?slaapkamers', '\\d+') ?? text.match(/(?:^|\n)(\d+)\s*slaapkamers?\b/i)?.[1])
+    // Laatste redmiddel: "drie ruime slaapkamers" in de omschrijving.
+    ?? words(text.match(/\b(twee|drie|vier|vijf|zes|zeven) (?:[\p{L}]+ ){0,2}slaapkamers\b/iu)?.[1]);
   return {
     title, status: rental ? 'huur' : status,
     query: [title, agency.cityFromPage && pc ? `${pc[1]}${pc[2]} ${pc[3] ?? ''}` : ''].join(' ').trim(),
     price: num(priceMatch?.[1]),
     price_suffix: priceMatch?.[2] ? (/^v/i.test(priceMatch[2]) ? 'v.o.n.' : 'k.k.') : null,
     type: field('(?:soort|type) (?:woonhuis|appartement|woning|object)|objecttype', '[^\\n]{3,50}')?.replace(/[\s,]+$/, '') ?? null,
-    living_area: num(field('(?:gebruiks|woon)?oppervlakte wonen|woonoppervlakte|woonoppervlak|woning', area) ?? text.match(/woonopp\w*[^\d\n]{0,40}([\d.]+)\s*m/i)?.[1]
-      ?? text.match(/(?:^|\n)([\d.]+)\s*m²?(?=\n)/)?.[1]),
-    plot_area: num(field('perceel(?:s?oppervlakte)?', area) ?? text.match(/(?:^|\n)([\d.]+)\s*m²\s*\n?\s*perceel/i)?.[1]),
+    living_area: living === plot && !stated ? null : living,
+    plot_area: plot,
     rooms: num(field('(?:aantal )?kamers', '\\d+')),
     bedrooms,
     build_year: num(text.match(/bouwjaar\s*:?\s*(?:ca\.?|circa)?\s*(\d{4})/i)?.[1]),

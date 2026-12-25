@@ -24,21 +24,33 @@ const squash = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')
 
 /** Zoekt het officiële adres op bij PDOK (BAG). Geeft null als er geen betrouwbare match is. */
 export async function geocode(address, fetcher = fetch) {
+  const exact = await lookup(address, 'type:adres', fetcher);
+  // PDOK geeft altijd de beste gok; accepteer die alleen als straat, nummer en plaats kloppen.
+  const q = squash(address);
+  const has = (s) => Boolean(s) && q.includes(squash(s));
+  if (exact && has(exact.straatnaam + exact.huisnummer) && has(exact.woonplaatsnaam)) {
+    return { address: `${exact.straatnaam} ${exact.huis_nlt}`, ...position(exact) };
+  }
+  // Nieuwbouw en kavels hebben nog geen adres: gebruik dan het midden van de postcode of straat.
+  const near = await lookup(address.replace(/\b\d+\s?ong\w*/i, ''), 'type:(postcode OR weg)', fetcher);
+  if (near && has(near.woonplaatsnaam) && (has(near.postcode) || has(near.straatnaam))) {
+    return { address: address.replace(/\s*\b\d{4}\s?[A-Z]{2}\b/, '').replace(new RegExp(`\\s+${near.woonplaatsnaam}$`, 'i'), ''), ...position(near) };
+  }
+  return null;
+}
+
+function position(doc) {
+  const [lon, lat] = doc.centroide_ll.match(/[\d.]+/g).map(Number);
+  return { postcode: doc.postcode ?? null, city: doc.woonplaatsnaam, lat, lon, distance_m: distanceToOss(lon, lat) };
+}
+
+async function lookup(q, fq, fetcher) {
   const url = new URL('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free');
   url.search = new URLSearchParams({
-    q: address, fq: 'type:adres', rows: '1',
+    q, fq, rows: '1',
     fl: 'straatnaam,huis_nlt,huisnummer,postcode,woonplaatsnaam,centroide_ll',
   });
   const res = await fetcher(url);
   if (!res.ok) throw new Error(`PDOK gaf HTTP ${res.status}`);
-  const doc = (await res.json()).response.docs[0];
-  if (!doc) return null;
-  // PDOK geeft altijd de beste gok; accepteer die alleen als straat, nummer en plaats kloppen.
-  const q = squash(address);
-  if (!q.includes(squash(doc.straatnaam) + doc.huisnummer) || !q.includes(squash(doc.woonplaatsnaam))) return null;
-  const [lon, lat] = doc.centroide_ll.match(/[\d.]+/g).map(Number);
-  return {
-    address: `${doc.straatnaam} ${doc.huis_nlt}`, postcode: doc.postcode, city: doc.woonplaatsnaam,
-    lat, lon, distance_m: distanceToOss(lon, lat),
-  };
+  return (await res.json()).response.docs[0] ?? null;
 }

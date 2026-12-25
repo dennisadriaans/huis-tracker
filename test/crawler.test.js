@@ -108,6 +108,14 @@ test('PDOK-match met ander adres wordt geweigerd', async () => {
   assert.equal(await geocode('Dorpsstraat 5 Oss', fetcher), null);
 });
 
+test('bouwkavel zonder huisnummer valt terug op de straat', async () => {
+  const fetcher = async (url) => Response.json({ response: { docs: url.searchParams.get('fq') === 'type:adres' ? []
+    : [{ straatnaam: 'Derde Heistraat', woonplaatsnaam: 'Berghem', centroide_ll: 'POINT(5.57141879 51.75134442)' }] } });
+  const place = await geocode('Derde Heistraat 0ong Berghem', fetcher);
+  assert.equal(place.city, 'Berghem');
+  assert.ok(place.distance_m > 0 && place.distance_m < 2000);
+});
+
 test('ronde start om 04:00 UTC', () => {
   assert.equal(runDate(Date.UTC(2026, 11, 25, 3, 59)), '2026-12-24');
   assert.equal(runDate(Date.UTC(2026, 11, 25, 4, 0)), '2026-12-25');
